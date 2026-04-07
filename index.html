@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Health UI test — bilingual demo</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --surface: #fff;
+      --text: #1a1d21;
+      --muted: #5c6570;
+      --accent: #0d6efd;
+      --accent-hover: #0b5ed7;
+      --border: #dee2e6;
+      --warn-bg: #fff3cd;
+      --warn-border: #ffc107;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 1rem 1.25rem 2.5rem;
+    }
+    header h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin: 0 0 0.25rem;
+    }
+    header p.sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .disclaimer {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: var(--radius);
+      font-size: 0.875rem;
+    }
+    .disclaimer[hidden] {
+      display: none;
+    }
+    .disclaimer strong {
+      display: block;
+      margin-bottom: 0.35rem;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      margin-top: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .lang {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .lang button {
+      border: none;
+      background: transparent;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.875rem;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .lang button[aria-pressed="true"] {
+      background: var(--accent);
+      color: #fff;
+    }
+    .lang button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .search-wrap {
+      flex: 1;
+      min-width: 200px;
+    }
+    .search-wrap label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+    #q {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 1rem;
+      background: var(--surface);
+    }
+    #q:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .layout {
+      display: grid;
+      gap: 1rem;
+    }
+    @media (min-width: 640px) {
+      .layout {
+        grid-template-columns: 1fr 1.2fr;
+        align-items: start;
+      }
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .panel h2 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin: 0;
+      padding: 0.65rem 1rem;
+      border-bottom: 1px solid var(--border);
+      background: #fafbfc;
+    }
+    #results {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      max-height: min(55vh, 420px);
+      overflow-y: auto;
+    }
+    #results li button {
+      width: 100%;
+      text-align: left;
+      padding: 0.65rem 1rem;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+    #results li button:hover {
+      background: #f0f4f8;
+    }
+    #results li button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+    #results li button[aria-current="true"] {
+      background: #e7f1ff;
+      font-weight: 600;
+    }
+    #results .empty {
+      padding: 1rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    article.detail {
+      padding: 1rem 1.1rem 1.25rem;
+    }
+    article.detail h3 {
+      margin: 0 0 0.75rem;
+      font-size: 1.15rem;
+    }
+    article.detail section {
+      margin-bottom: 1rem;
+    }
+    article.detail section:last-child {
+      margin-bottom: 0;
+    }
+    article.detail h4 {
+      margin: 0 0 0.35rem;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    article.detail ul {
+      margin: 0;
+      padding-left: 1.15rem;
+    }
+    article.detail p {
+      margin: 0;
+      font-size: 0.95rem;
+    }
+    .placeholder {
+      padding: 1.25rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1 id="page-title">Health UI test (demo)</h1>
+      <p class="sub" id="page-sub">Sample bilingual UI with placeholder topics — for testing only.</p>
+    </header>
+
+    <aside class="disclaimer" id="disclaimer" aria-live="polite">
+      <strong id="disclaimer-title">Important</strong>
+      <span id="disclaimer-body"></span>
+    </aside>
+
+    <div class="toolbar">
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" id="lang-en" aria-pressed="true">English</button>
+        <button type="button" id="lang-ru" aria-pressed="false">Русский</button>
+      </div>
+      <div class="search-wrap">
+        <label for="q" id="search-label">Search demo topics or keywords</label>
+        <input type="search" id="q" autocomplete="off" />
+      </div>
+    </div>
+
+    <main class="layout">
+      <section class="panel" aria-labelledby="list-heading">
+        <h2 id="list-heading">Results</h2>
+        <ul id="results"></ul>
+      </section>
+      <section class="panel" aria-labelledby="detail-heading">
+        <h2 id="detail-heading">Details</h2>
+        <div id="detail-root">
+          <p class="placeholder" id="detail-placeholder"></p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const STRINGS = {
+      en: {
+        pageTitle: "Health UI test (demo)",
+        pageSub: "Sample bilingual UI with placeholder health topics — for testing only, not for real decisions.",
+        disclaimerTitle: "Test program only",
+        disclaimerBody:
+          "This is a demo/test app with simplified sample content. It is not a medical reference, does not diagnose or treat anything, and must not be used for health decisions. For real care, see a licensed clinician; in an emergency, call your local emergency number (e.g. 911 / 112).",
+        searchLabel: "Search demo topics or keywords",
+        listHeading: "Results",
+        detailHeading: "Details",
+        placeholder: "Pick a demo entry from the list or adjust your search.",
+        empty: "No matching demo entries. Try other words.",
+        symptoms: "Symptoms",
+        treatment: "Medicines and care (general)",
+        doctor: "Which doctor to see",
+      },
+      ru: {
+        pageTitle: "Тестовая программа (здоровье, демо)",
+        pageSub: "Двуязычный интерфейс с примерами тем о здоровье — только для проверки, не для реальных решений.",
+        disclaimerTitle: "Только тестовая программа",
+        disclaimerBody:
+          "Это демонстрационное приложение с упрощёнными примерами. Это не медицинский справочник, не ставит диагноз и не назначает лечение; нельзя использовать для решений о здоровье. За помощью — к врачу; при угрозе жизни вызывайте скорую (номер уточните в вашем регионе).",
+        searchLabel: "Поиск по демо-записям или словам",
+        listHeading: "Результаты",
+        detailHeading: "Подробности",
+        placeholder: "Выберите демо-запись из списка или уточните запрос.",
+        empty: "Нет совпадений. Попробуйте другие слова.",
+        symptoms: "Симптомы",
+        treatment: "Лекарства и уход (общая информация)",
+        doctor: "К какому врачу обратиться",
+      },
+    };
+
+    const ILLNESSES = [
+      {
+        id: "common-cold",
+        name: { en: "Common cold (viral upper respiratory infection)", ru: "Простуда (вирусная инфекция верхних дыхательных путей)" },
+        symptoms: {
+          en: ["Runny or stuffy nose", "Sore throat", "Mild cough", "Sneezing", "Low-grade fever sometimes"],
+          ru: ["Насморк или заложенность носа", "Боль в горле", "Лёгкий кашель", "Чихание", "Иногда небольшая температура"],
+        },
+        treatment: {
+          en: "Caused by viruses; antibiotics do not help. Typical care: rest, fluids, saline nasal rinse, honey for cough (not for children under 1), acetaminophen or ibuprofen for discomfort if appropriate for you. See a clinician if symptoms are severe or prolonged.",
+          ru: "Вызвано вирусами; антибиотики не помогают. Обычно: отдых, питьё, промывание носа солевым раствором, мёд от кашля (не детям младше 1 года), парацетамол или ибупрофен при боли/температуре, если вам это подходит. При тяжёлом или длительном течении — к врачу.",
+        },
+        doctor: {
+          en: "Primary care / family doctor, or telehealth for mild cases; urgent care if high fever or breathing difficulty.",
+          ru: "Терапевт / участковый врач или телемедицина при лёгком течении; неотложка при высокой температуре или затруднённом дыхании.",
+        },
+      },
+      {
+        id: "influenza",
+        name: { en: "Influenza (flu)", ru: "Грипп" },
+        symptoms: {
+          en: ["Sudden high fever", "Body aches", "Headache", "Fatigue", "Dry cough", "Chills"],
+          ru: ["Внезапная высокая температура", "Ломота в теле", "Головная боль", "Слабость", "Сухой кашель", "Озноб"],
+        },
+        treatment: {
+          en: "Antiviral medicines may be prescribed early in some cases; antibiotics treat bacterial complications, not the flu itself. Rest, fluids, OTC fever reducers if suitable. Annual vaccination is recommended for many people—ask your clinician.",
+          ru: "В ряде случаев на ранних сроках назначают противовирусные препараты; антибиотики — при бактериальных осложнениях, а не от самого гриппа. Отдых, жидкость, жаропонижающие при необходимости. Ежегодная вакцинация многим показана — уточните у врача.",
+        },
+        doctor: {
+          en: "Primary care; urgent care or ER for trouble breathing, confusion, severe dehydration, or high-risk groups with worsening symptoms.",
+          ru: "Терапевт; неотложная помощь или скорая при затруднённом дыхании, спутанности сознания, сильной обезвоженности или ухудшении у групп риска.",
+        },
+      },
+      {
+        id: "strep-throat",
+        name: { en: "Strep throat (bacterial)", ru: "Стрептококковая ангина (бактериальная)" },
+        symptoms: {
+          en: ["Severe sore throat", "Painful swallowing", "Fever", "Swollen tonsils sometimes with white patches", "Swollen neck glands"],
+          ru: ["Сильная боль в горле", "Боль при глотании", "Температура", "Увеличенные миндалины, иногда с налётом", "Увеличенные шейные лимфоузлы"],
+        },
+        treatment: {
+          en: "Diagnosed with a test; bacterial strep is usually treated with antibiotics prescribed by a clinician. Complete the course as directed. Pain/fever relief with OTC medicines if appropriate. Untreated strep can rarely lead to complications—seek care.",
+          ru: "Диагноз подтверждают тестом; при стрептококке обычно назначают антибиотики по рецепту врача. Принимайте курс полностью. При необходимости — обезболивающие/жаропонижающие. Без лечения возможны редкие осложнения — обратитесь к врачу.",
+        },
+        doctor: {
+          en: "Primary care, urgent care, or ENT if recurrent or complicated.",
+          ru: "Терапевт, приём неотложной помощи или ЛОР при частых/осложнённых случаях.",
+        },
+      },
+      {
+        id: "acute-bronchitis",
+        name: { en: "Acute bronchitis (usually viral)", ru: "Острый бронхит (часто вирусный)" },
+        symptoms: {
+          en: ["Cough with or without mucus", "Chest discomfort", "Fatigue", "Low fever sometimes", "Follows a cold often"],
+          ru: ["Кашель с мокротой или без", "Дискомфорт в груди", "Усталость", "Иногда небольшая температура", "Часто после простуды"],
+        },
+        treatment: {
+          en: "Most cases are viral; antibiotics are not routinely needed. Humidified air, fluids, honey for cough (age 1+), rest. See a clinician if cough lasts beyond ~3 weeks, you have high fever, bloody sputum, or trouble breathing.",
+          ru: "Чаще всего вирусный; антибиотики обычно не нужны. Влажный воздух, питьё, мёд от кашля (с 1 года), отдых. К врачу при кашле более ~3 недель, высокой температуре, крови в мокроте или одышке.",
+        },
+        doctor: {
+          en: "Primary care; pulmonology if chronic or recurrent serious episodes.",
+          ru: "Терапевт; пульмонолог при хроническом или тяжёлом рецидивирующем течении.",
+        },
+      },
+      {
+        id: "sinusitis",
+        name: { en: "Acute sinusitis", ru: "Острый синусит" },
+        symptoms: {
+          en: ["Facial pain or pressure", "Stuffy nose", "Thick nasal discharge", "Reduced smell", "Headache", "Fever sometimes"],
+          ru: ["Боль или давление в области лица", "Заложенность носа", "Густые выделения из носа", "Снижение обоняния", "Головная боль", "Иногда температура"],
+        },
+        treatment: {
+          en: "Many cases start viral; saline rinses, pain relief, sometimes nasal steroids as advised by a clinician. Antibiotics may be considered for prolonged or severe bacterial features—only after medical evaluation.",
+          ru: "Часто начинается как вирусное; солевые промывания, обезболивание, иногда назальные стероиды по назначению врача. Антибиотики — при длительном течении или признаках бактериальной инфекции, только после осмотра.",
+        },
+        doctor: {
+          en: "Primary care; ENT if frequent, chronic, or not improving.",
+          ru: "Терапевт; ЛОР при частых, хронических случаях или отсутствии улучшения.",
+        },
+      },
+      {
+        id: "otitis-media",
+        name: { en: "Middle ear infection (otitis media)", ru: "Средний отит" },
+        symptoms: {
+          en: ["Ear pain", "Young children: fussiness, pulling at ear", "Hearing muffled", "Fever sometimes", "Fluid sensation"],
+          ru: ["Боль в ухе", "У детей: капризы, тянут за ухо", "Слух как «в тумане»", "Иногда температура", "Ощущение жидкости в ухе"],
+        },
+        treatment: {
+          en: "Some cases are observed; bacterial infections may need antibiotics prescribed by a clinician. Pain relief as directed. Do not put objects or unapproved drops in the ear if the eardrum may be perforated—ask a professional.",
+          ru: "Иногда наблюдение; при бактериальной инфекции могут назначить антибиотики. Обезболивание по рекомендации. Не вводите предметы или капли без указания врача при подозрении на перфорацию барабанной перепонки.",
+        },
+        doctor: {
+          en: "Primary care or pediatrician; ENT for recurrent infections or complications.",
+          ru: "Терапевт или педиатр; ЛОР при частых отитах или осложнениях.",
+        },
+      },
+      {
+        id: "uti",
+        name: { en: "Urinary tract infection (uncomplicated)", ru: "Инфекция мочевыводящих путей (несложная)" },
+        symptoms: {
+          en: ["Burning with urination", "Frequent urination", "Urgent need to urinate", "Lower abdominal discomfort", "Cloudy or strong-smelling urine sometimes", "Fever uncommon in simple bladder infection"],
+          ru: ["Жжение при мочеиспускании", "Частые позывы", "Срочный позыв", "Дискомфорт внизу живота", "Иногда мутная или с резким запахом моча", "При цистите температура реже"],
+        },
+        treatment: {
+          en: "Bacterial UTIs are usually treated with antibiotics chosen by a clinician (often after testing). Drink fluids as tolerated. Seek urgent care for fever, flank pain, vomiting, or pregnancy—kidney infection needs prompt care.",
+          ru: "Бактериальные ИМП обычно лечат антибиотиками, которые подбирает врач (часто после анализов). Питьё в меру. Срочно при температуре, боли в пояснице, рвоте или беременности — возможен пиелонефрит.",
+        },
+        doctor: {
+          en: "Primary care, gynecologist, or urologist depending on context; urgent care if severe symptoms.",
+          ru: "Терапевт, гинеколог или уролог в зависимости от ситуации; неотложная помощь при тяжёлых симптомах.",
+        },
+      },
+      {
+        id: "gastroenteritis",
+        name: { en: "Gastroenteritis (“stomach flu”)", ru: "Гастроэнтерит («кишечный грипп»)" },
+        symptoms: {
+          en: ["Nausea", "Vomiting", "Diarrhea", "Stomach cramps", "Low fever sometimes", "Dehydration risk"],
+          ru: ["Тошнота", "Рвота", "Диарея", "Спазмы в животе", "Иногда температура", "Риск обезвоживания"],
+        },
+        treatment: {
+          en: "Often viral; focus on hydration (oral rehydration solutions). Antibiotics only for specific bacterial or parasitic causes—clinician decides. Avoid antidiarrheals in some infections. Seek care for blood in stool, severe pain, high fever, or signs of dehydration.",
+          ru: "Часто вирусно; важна регидратация (регидратационные растворы). Антибиотики — только при определённых бактериальных/паразитарных причинах по решению врача. При крови в стуле, сильной боли, высокой температуре или признаках обезвоживания — к врачу.",
+        },
+        doctor: {
+          en: "Primary care; urgent care or ER for dehydration or severe symptoms.",
+          ru: "Терапевт; неотложная помощь или скорая при обезвоживании или тяжёлом состоянии.",
+        },
+      },
+      {
+        id: "allergic-rhinitis",
+        name: { en: "Allergic rhinitis (hay fever)", ru: "Аллергический ринит (сенная лихорадка)" },
+        symptoms: {
+          en: ["Sneezing", "Itchy nose or eyes", "Runny nose", "Watery eyes", "Nasal congestion"],
+          ru: ["Чихание", "Зуд носа или глаз", "Насморк", "Слезотечение", "Заложенность носа"],
+        },
+        treatment: {
+          en: "Not an infection—antibiotics are not indicated. Options include antihistamines, nasal steroids, allergen avoidance; immunotherapy may be discussed with an allergist.",
+          ru: "Не инфекция — антибиотики не показаны. Антигистаминные препараты, назальные стероиды, избегание аллергенов; при необходимости — аллерген-специфическая терапия у аллерголога.",
+        },
+        doctor: {
+          en: "Primary care or allergist / immunologist.",
+          ru: "Терапевт или аллерголог-иммунолог.",
+        },
+      },
+      {
+        id: "migraine",
+        name: { en: "Migraine headache", ru: "Мигренозная головная боль" },
+        symptoms: {
+          en: ["Throbbing head pain, often one-sided", "Nausea or vomiting", "Sensitivity to light or sound", "Aura in some people (visual changes)"],
+          ru: ["Пульсирующая боль, часто с одной стороны", "Тошнота или рвота", "Свето- и звукобоязнь", "У части людей аура (зрительные нарушения)"],
+        },
+        treatment: {
+          en: "Not an infection; antibiotics do not treat migraine. Acute: prescribed or OTC pain strategies as advised; preventive medicines for frequent attacks—discuss with a clinician. Seek urgent care for “worst headache of life” or neuro symptoms.",
+          ru: "Не инфекция; антибиотики не лечат мигрень. При приступе — средства по рекомендации врача; при частых приступах — профилактика. Срочно при «самой сильной головной боли в жизни» или неврологических симптомах.",
+        },
+        doctor: {
+          en: "Primary care or neurologist.",
+          ru: "Терапевт или невролог.",
+        },
+      },
+      {
+        id: "tension-headache",
+        name: { en: "Tension-type headache", ru: "Напряжённая головная боль" },
+        symptoms: {
+          en: ["Dull, band-like pressure around head", "Mild to moderate intensity", "Neck or shoulder tightness sometimes"],
+          ru: ["Тупая давящая боль «ободком»", "Слабая или умеренная интенсивность", "Иногда напряжение шеи или плеч"],
+        },
+        treatment: {
+          en: "Usually no antibiotics. Rest, hydration, stress reduction, OTC pain relievers if safe for you. See a clinician if sudden severe headache, new neurologic signs, or frequent disabling headaches.",
+          ru: "Антибиотики обычно не нужны. Отдых, вода, снижение стресса, безрецептурные обезболивающие, если вам это безопасно. К врачу при внезапной сильной боли, новых неврологических симптомах или частых изнуряющих головных болях.",
+        },
+        doctor: {
+          en: "Primary care; neurologist if chronic or atypical.",
+          ru: "Терапевт; невролог при хронической или нетипичной боли.",
+        },
+      },
+      {
+        id: "dehydration",
+        name: { en: "Mild dehydration", ru: "Лёгкое обезвоживание" },
+        symptoms: {
+          en: ["Thirst", "Dry mouth", "Dark urine", "Dizziness when standing", "Fatigue"],
+          ru: ["Жажда", "Сухость во рту", "Тёмная моча", "Головокружение при вставании", "Усталость"],
+        },
+        treatment: {
+          en: "Not treated with antibiotics. Oral fluids; oral rehydration solutions if ill with vomiting/diarrhea. Medical care for confusion, fainting, inability to keep fluids down, or infants/elders with poor intake.",
+          ru: "Антибиотиками не лечится. Питьё; при рвоте/диарее — регидратационные растворы. Врач при спутанности, обмороках, невозможности пить, у младенцев и пожилых при плохом приёме жидкости.",
+        },
+        doctor: {
+          en: "Primary care; urgent care or ER if moderate–severe or high-risk.",
+          ru: "Терапевт; неотложная помощь при средней/тяжёлой степени или группах риска.",
+        },
+      },
+      {
+        id: "contact-dermatitis",
+        name: { en: "Contact dermatitis (skin irritation or allergy)", ru: "Контактный дерматит (раздражение или аллергия кожи)" },
+        symptoms: {
+          en: ["Red, itchy rash where skin touched a substance", "Blisters in stronger reactions", "Burning or stinging"],
+          ru: ["Красный зудящий высыпание в месте контакта", "При сильной реакции — волдыри", "Жжение или покалывание"],
+        },
+        treatment: {
+          en: "Antibiotics only if a clinician diagnoses a secondary bacterial infection. Otherwise: avoid the trigger, gentle skin care, moisturizers; topical steroids or other treatments as prescribed.",
+          ru: "Антибиотики — только если врач подтвердил присоединение бактериальной инфекции. Иначе: устранить контакт, уход за кожей, эмоленты; местные стероиды или другие средства по назначению.",
+        },
+        doctor: {
+          en: "Primary care or dermatologist.",
+          ru: "Терапевт или дерматолог.",
+        },
+      },
+      {
+        id: "shingles",
+        name: { en: "Shingles (herpes zoster)", ru: "Опоясывающий лишай (герпес зостер)" },
+        symptoms: {
+          en: ["Painful blistering rash in a stripe on one side of body", "Burning or tingling before rash", "Fever or headache sometimes"],
+          ru: ["Болезненная волдырная сыпь полосой с одной стороны тела", "Жжение или покалывание до сыпи", "Иногда температура или головная боль"],
+        },
+        treatment: {
+          en: "Antiviral medicines work best when started early—prescription from a clinician. Antibiotics do not treat shingles unless there is a separate bacterial skin infection. Pain management as directed. Vaccination may be recommended for prevention in adults—ask your clinician.",
+          ru: "Противовирусные препараты эффективнее в начале — по рецепту врача. Антибиотики не лечат опоясывающий лишай, если нет отдельной бактериальной инфекции кожи. Обезболивание по назначению. Вакцинация для профилактики взрослым — обсудите с врачом.",
+        },
+        doctor: {
+          en: "Primary care or dermatologist; urgent care if eye involvement or severe pain.",
+          ru: "Терапевт или дерматолог; неотложная помощь при поражении глаза или сильной боли.",
+        },
+      },
+      {
+        id: "covid-19",
+        name: { en: "COVID-19", ru: "COVID-19" },
+        symptoms: {
+          en: ["Fever or chills", "Cough", "Shortness of breath", "Fatigue", "Loss of taste or smell", "Sore throat", "Congestion"],
+          ru: ["Температура или озноб", "Кашель", "Одышка", "Усталость", "Потеря вкуса или обоняния", "Боль в горле", "Заложенность"],
+        },
+        treatment: {
+          en: "Caused by a virus; antibiotics are not used for uncomplicated viral COVID. Supportive care; antiviral or other treatments may be prescribed for eligible patients—follow public health and clinician guidance. Seek urgent care for breathing difficulty or confusion.",
+          ru: "Вирусная инфекция; антибиотики не лечат несложный вирусный COVID. Симптоматическая терапия; противовирусные или другие схемы — по показаниям и назначению врача. Срочно при одышке или спутанности сознания.",
+        },
+        doctor: {
+          en: "Primary care, telehealth, or infectious disease specialist in complex cases; emergency services for severe symptoms.",
+          ru: "Терапевт, телемедицина; инфекционист при сложных случаях; скорая при тяжёлых симптомах.",
+        },
+      },
+      {
+        id: "pneumonia",
+        name: { en: "Pneumonia (lung infection)", ru: "Пневмония (воспаление лёгких)" },
+        symptoms: {
+          en: ["Fever and chills", "Cough with phlegm", "Shortness of breath", "Chest pain with breathing", "Fatigue"],
+          ru: ["Лихорадка и озноб", "Кашель с мокротой", "Одышка", "Боль в груди при дыхании", "Слабость"],
+        },
+        treatment: {
+          en: "Bacterial pneumonia is often treated with antibiotics prescribed after evaluation; viral pneumonia is managed differently. Oxygen or hospital care may be needed for severe cases. This always requires professional diagnosis.",
+          ru: "Бактериальную пневмонию часто лечат антибиотиками после обследования; вирусную — иначе. При тяжёлом течении может понадобиться кислород или стационар. Диагноз и лечение только у врача.",
+        },
+        doctor: {
+          en: "Primary care, urgent care, or ER; pulmonologist or hospital care if severe.",
+          ru: "Терапевт, неотложная помощь или скорая; пульмонолог или стационар при тяжёлом течении.",
+        },
+      },
+      {
+        id: "cellulitis",
+        name: { en: "Cellulitis (bacterial skin infection)", ru: "Целлюлит (бактериальная инфекция кожи)" },
+        symptoms: {
+          en: ["Expanding area of redness, warmth, swelling", "Pain or tenderness", "Fever sometimes", "Skin may feel tight"],
+          ru: ["Расширяющаяся краснота, тепло, отёк", "Боль или болезненность", "Иногда температура", "Кожа натянута"],
+        },
+        treatment: {
+          en: "Usually treated with antibiotics prescribed by a clinician; severity guides oral vs IV therapy. Do not rely on topical antibiotics alone for spreading infection. Seek urgent care for rapidly spreading redness, high fever, or immunocompromise.",
+          ru: "Обычно лечат антибиотиками внутрь или в/в по тяжести — назначает врач. При быстро нарастающей красноте, высокой температуре или ослабленном иммунитете — срочно.",
+        },
+        doctor: {
+          en: "Primary care, urgent care, or ER; dermatology or surgery in some cases.",
+          ru: "Терапевт, неотложная помощь или скорая; дерматолог или хирург при необходимости.",
+        },
+      },
+    ];
+
+    const STORAGE_KEY = "health-test-demo-lang";
+    let locale = "en";
+    let selectedId = null;
+    let query = "";
+
+    function t(key) {
+      return STRINGS[locale][key] ?? STRINGS.en[key] ?? key;
+    }
+
+    function normalize(s) {
+      return (s || "").toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+    }
+
+    function applyStrings() {
+      document.documentElement.lang = locale === "ru" ? "ru" : "en";
+      document.getElementById("page-title").textContent = t("pageTitle");
+      document.getElementById("page-sub").textContent = t("pageSub");
+      document.getElementById("disclaimer-title").textContent = t("disclaimerTitle");
+      document.getElementById("disclaimer-body").textContent = t("disclaimerBody");
+      document.getElementById("search-label").textContent = t("searchLabel");
+      document.getElementById("q").setAttribute("aria-label", t("searchLabel"));
+      document.getElementById("list-heading").textContent = t("listHeading");
+      document.getElementById("detail-heading").textContent = t("detailHeading");
+      const ph = document.getElementById("detail-placeholder");
+      if (ph) ph.textContent = t("placeholder");
+      document.getElementById("lang-en").setAttribute("aria-pressed", locale === "en" ? "true" : "false");
+      document.getElementById("lang-ru").setAttribute("aria-pressed", locale === "ru" ? "true" : "false");
+    }
+
+    function filtered() {
+      const q = normalize(query.trim());
+      if (!q) return ILLNESSES.slice();
+      return ILLNESSES.filter((item) => {
+        const name = normalize(item.name[locale]);
+        const syms = (item.symptoms[locale] || []).map(normalize).join(" ");
+        return name.includes(q) || syms.includes(q);
+      });
+    }
+
+    function renderList() {
+      const ul = document.getElementById("results");
+      ul.innerHTML = "";
+      const items = filtered();
+      if (items.length === 0) {
+        const li = document.createElement("li");
+        li.className = "empty";
+        li.textContent = t("empty");
+        ul.appendChild(li);
+        return;
+      }
+      items.forEach((item) => {
+        const li = document.createElement("li");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = item.name[locale];
+        btn.setAttribute("aria-current", item.id === selectedId ? "true" : "false");
+        btn.addEventListener("click", () => {
+          selectedId = item.id;
+          renderList();
+          renderDetail();
+        });
+        li.appendChild(btn);
+        ul.appendChild(li);
+      });
+    }
+
+    function renderDetail() {
+      const root = document.getElementById("detail-root");
+      const item = ILLNESSES.find((i) => i.id === selectedId);
+      if (!item) {
+        root.innerHTML = `<p class="placeholder" id="detail-placeholder">${escapeHtml(t("placeholder"))}</p>`;
+        return;
+      }
+      const symList = item.symptoms[locale]
+        .map((s) => `<li>${escapeHtml(s)}</li>`)
+        .join("");
+      root.innerHTML = `
+        <article class="detail" aria-labelledby="detail-name">
+          <h3 id="detail-name">${escapeHtml(item.name[locale])}</h3>
+          <section aria-labelledby="sym-h">
+            <h4 id="sym-h">${escapeHtml(t("symptoms"))}</h4>
+            <ul>${symList}</ul>
+          </section>
+          <section aria-labelledby="tr-h">
+            <h4 id="tr-h">${escapeHtml(t("treatment"))}</h4>
+            <p>${escapeHtml(item.treatment[locale])}</p>
+          </section>
+          <section aria-labelledby="doc-h">
+            <h4 id="doc-h">${escapeHtml(t("doctor"))}</h4>
+            <p>${escapeHtml(item.doctor[locale])}</p>
+          </section>
+        </article>
+      `;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function setLocale(next) {
+      locale = next;
+      try {
+        localStorage.setItem(STORAGE_KEY, locale);
+      } catch (_) {}
+      applyStrings();
+      renderList();
+      renderDetail();
+    }
+
+    function init() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved === "en" || saved === "ru") locale = saved;
+      } catch (_) {}
+      applyStrings();
+      document.getElementById("lang-en").addEventListener("click", () => setLocale("en"));
+      document.getElementById("lang-ru").addEventListener("click", () => setLocale("ru"));
+      document.getElementById("q").addEventListener("input", (e) => {
+        query = e.target.value;
+        const stillVisible = filtered().some((i) => i.id === selectedId);
+        if (!stillVisible) selectedId = null;
+        renderList();
+        renderDetail();
+      });
+      renderList();
+      renderDetail();
+    }
+
+    init();
+  </script>
+</body>
+</html>
